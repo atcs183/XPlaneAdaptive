@@ -33,11 +33,7 @@ Open the MAKO profile editor and create a profile matching `X-Plane.exe`. The se
 
 Use MAKO's editor to create/edit profiles rather than replacing its full `conf.toml`; it may contain other games' settings. In Steam's X-Plane 12 **Launch Options**, wrap the game with MAKO:
 
-```text
-~/.local/bin/mako-run %command%
-```
-
-If your MAKO install gives you a different wrapper path, use the complete launch option shown by MAKO's UI. Set `MAKO_PROFILE` to one of the profile names only if the UI's process matching does not select it automatically.
+Use `profiles/launch-upscale.txt` or `profiles/launch-smooth.txt` to select a named mode. If your MAKO install gives you a different wrapper path, use the complete launch option shown by MAKO's UI and keep the `MAKO_PROFILE` assignment.
 
 ## Add the optional natural color grade
 
@@ -52,7 +48,7 @@ Start at 1600×900 in full-screen mode with one display. Keep cockpit textures r
 ## Files
 
 - `profiles/mako-xp12-iris-xe.toml` — settings reference for the MAKO UI.
-- `profiles/launch-options.txt` — Steam launch wrapper.
+- `profiles/launch-upscale.txt` and `profiles/launch-smooth.txt` — Steam launch options for each mode.
 - `shaders/XPA_NaturalGrade.fx` — optional custom color-grade shader.
 - `legacy/XPlaneAdaptive.lua` — the earlier FlyWithLua prototype, retained for reference only.
 

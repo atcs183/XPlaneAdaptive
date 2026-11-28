@@ -1,0 +1,1 @@
+MAKO_PROFILE='XP12 Iris Xe — Smooth' ~/.local/bin/mako-run %command%
