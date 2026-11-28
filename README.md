@@ -1,69 +1,47 @@
-# XPlaneAdaptive — Proton graphics profiles
+# XPlaneAdaptive — source-FPS profiles for Proton
 
-A CachyOS profile kit for making X-Plane 12 look sharper and feel smoother on a 1920×1080 Intel Iris Xe laptop. It uses system-level Vulkan layers, so the core path works outside FlyWithLua and can sit under the Windows X-Plane build running through Proton.
+This CachyOS profile kit aims to raise X-Plane 12's **real rendered FPS** on a 1920×1080 Intel Iris Xe laptop. It uses MAKO's Vulkan spatial scaler under the Windows sim through Proton. **Frame generation is disabled in both profiles.**
 
-This repository contains profile settings and an optional lightweight color-grade shader. It does not bundle third-party Vulkan layers, game binaries, Lossless Scaling files, or NVIDIA models.
+Lowering the game's render resolution can raise source FPS when the GPU is the bottleneck. It will do little if X-Plane is CPU-limited. I cannot promise a 20→40 FPS gain without running the sim on your laptop.
 
-## What this setup can do
+## Choose a profile
 
-- Render the sim at a lower resolution and upscale to 1080p with MAKO Scaler, which can improve *real* FPS when the Iris Xe is GPU-limited.
-- Optionally generate intermediate display frames with MAKO FG through a Vulkan layer. This can make motion look smoother; it does not increase X-Plane's simulation or input-update rate.
-- Apply a subtle, adjustable color grade and sharpening pass for a clearer, more filmic image.
+- **Source 900p**: render around 1600×900, then upscale to 1080p. Start here for the better image.
+- **Source 720p**: render around 1280×720, then upscale to 1080p. Use this if the 900p profile does not give enough real FPS; image clarity will drop further.
 
-The profile defaults to upscaling only. The separate frame-generation profile is an experiment: a 20 FPS source is below MAKO FG's stated normal target range, and the Iris Xe may not have enough GPU headroom to generate a clean 40 FPS output. It could help perceived smoothness, add artifacts, lower the source rate, or fail to activate. It cannot promise an XP11-level result.
+Both profiles keep frame generation off. The FPS counter should rise only if the lower render resolution removes a GPU bottleneck. Generated frames are not part of this setup.
 
-## Why this is not DLSS 5
+## Install MAKO
 
-X-Plane 12 can be enhanced through injected Vulkan layers that scale the rendered image, estimate motion, and insert generated frames. DLSS 5 itself is a neural-rendering path with RTX requirements; it is not suitable for the Iris Xe iGPU shown by fastfetch. The X-Plane DLSS5 feeder project describes a Vulkan implicit layer and shader-estimated motion vectors, but lists RTX 20-series and newer as its supported hardware.
+Install the Linux Vulkan renderer from [MAKO's official releases](https://github.com/eugeniosegala/MAKO/releases), following its current Arch/CachyOS instructions. This repository contains profiles and a shader only; it does not redistribute the renderer or other third-party binaries.
 
-For this laptop, this kit targets MAKO's open Vulkan scaler and MAKO FG instead. MAKO is a separate upstream project. This repository does not contain its renderer or claim to be a new frame-generation engine.
+In MAKO's profile editor, create two profiles matching `X-Plane.exe` with the settings in `profiles/mako-xp12-iris-xe.toml`. Use MAKO's UI rather than replacing the full `~/.config/mako-render/conf.toml`, which may contain settings for other games.
 
-## Install the Vulkan renderer
+Copy one of the Steam launch lines from `profiles/launch-source-900p.txt` or `profiles/launch-source-720p.txt` into X-Plane 12 → Properties → Launch Options. If your MAKO install uses a different wrapper path, use the complete launch option shown by MAKO's UI and keep the `MAKO_PROFILE` assignment.
 
-Install MAKO Renderer from its official [Linux releases](https://github.com/eugeniosegala/MAKO/releases). It supports Vulkan games launched through Proton and provides a profile UI. On CachyOS, use the official renderer guide for the current Arch package or standalone installation steps. Do not combine MAKO with another frame-generation or scaling Vulkan wrapper for X-Plane.
+## Optional image tuning
 
-For the frame-generation mode, MAKO FG is included with the renderer and does not require Lossless Scaling. The optional LSFG model does require a separate Lossless Scaling installation; this kit does not use it.
+The included `shaders/XPA_NaturalGrade.fx` adds a subtle, adjustable color grade. In MAKO's profile editor, enable **Shaders**, add that file as a custom shader, and enable the effect. This changes appearance, not performance. Turn it off if the image or frame rate gets worse.
 
-## Add the profiles
+MAKO's built-in sharpening can help with upscaling. Keep it moderate; strong sharpening at 720p can make cockpit text shimmer. Preserve cockpit texture quality, and reduce X-Plane's world objects, clouds, and shadows if the render scale alone is not enough.
 
-Open the MAKO profile editor and create a profile matching `X-Plane.exe`. The settings in `profiles/mako-xp12-iris-xe.toml` are split into two named choices:
+## Hardware limits
 
-1. **XP12 Iris Xe — Upscale**: enable MAKO Scaler, set factor 1.2 and sharpening 0.55. Disable frame generation. At 1080p, 1.2× scaling corresponds to roughly 1600×900 input.
-2. **XP12 Iris Xe — Smooth**: use the same scaler and turn on MAKO FG at 2× with the Performance motion mode. This is optional and more demanding.
+Your fastfetch showed an i5-1135G7, Intel Iris Xe integrated graphics, 16 GB RAM, and a 1080p display. X-Plane's official requirements list Intel Arc GPUs, not Iris Xe, so this setup is outside the officially supported Intel GPU list. [X-Plane requirements](https://www.x-plane.com/kb/x-plane-12-system-requirements/)
 
-Use MAKO's editor to create/edit profiles rather than replacing its full `conf.toml`; it may contain other games' settings. In Steam's X-Plane 12 **Launch Options**, wrap the game with MAKO:
-
-Use `profiles/launch-upscale.txt` or `profiles/launch-smooth.txt` to select a named mode. If your MAKO install gives you a different wrapper path, use the complete launch option shown by MAKO's UI and keep the `MAKO_PROFILE` assignment.
-
-## Add the optional natural color grade
-
-In MAKO's profile editor, enable **Shaders** before launching the sim, choose **Add custom shader**, and register `shaders/XPA_NaturalGrade.fx`. Enable the effect in the profile. Start with the included defaults; the shader controls let you tune saturation, contrast, and highlight warmth. It is a small post-processing pass, not a lighting or weather replacement. Turn it off if it costs too much GPU time or the look is not to your taste.
-
-MAKO's own bundled CAS/SMAA controls are also available in its UI. Avoid stacking strong sharpening with a low input resolution because that exaggerates aliasing and shimmer.
-
-## Suggested X-Plane baseline
-
-Start at 1600×900 in full-screen mode with one display. Keep cockpit textures readable, use low or medium world objects, and reduce cloud/shadow quality before cutting texture detail. If FPS does not improve when MAKO Scaler is enabled, the bottleneck is likely CPU-side or the scaling layer did not activate. In that case, generated frames will not repair the underlying sim rate.
-
-## Files
-
-- `profiles/mako-xp12-iris-xe.toml` — settings reference for the MAKO UI.
-- `profiles/launch-upscale.txt` and `profiles/launch-smooth.txt` — Steam launch options for each mode.
-- `shaders/XPA_NaturalGrade.fx` — optional custom color-grade shader.
-- `legacy/XPlaneAdaptive.lua` — the earlier FlyWithLua prototype, retained for reference only.
+DLSS 5 is not a fit for this iGPU. This kit uses a vendor-neutral spatial scaler instead of a neural-rendering or frame-generation path. MAKO's renderer is a separate upstream project; this repository does not contain its code.
 
 ## Status
 
-Profile and shader are published as an experimental integration kit. This machine has Gamescope but does not have X-Plane 12, MAKO Renderer, or vkBasalt installed, so I cannot validate the visual result or frame pacing in the simulator here. No FPS uplift is claimed as measured.
+The profiles and shader are published as an experimental kit. This machine has Gamescope but no X-Plane or MAKO installation, so I could not run these profiles in the simulator or measure source-FPS gains here.
 
-## References
+## Files
 
-- [MAKO Renderer and MAKO FG](https://github.com/eugeniosegala/MAKO)
-- [MAKO configuration guide](https://github.com/eugeniosegala/MAKO/blob/main/engine/docs/CONFIGURATION.md)
-- [X-Plane DLSS5 feeder project](https://github.com/JCH2333/Flightsim-DLSS5)
-- [Intel XeSS hardware support](https://www.intel.com/content/www/us/en/developer/topic-technology/gamedev/xess.html)
-- [X-Plane 12 system requirements](https://www.x-plane.com/kb/x-plane-12-system-requirements/)
+- `profiles/mako-xp12-iris-xe.toml` — settings reference for the MAKO profile editor.
+- `profiles/launch-source-900p.txt` and `profiles/launch-source-720p.txt` — Steam launch options.
+- `shaders/XPA_NaturalGrade.fx` — optional color-grade shader.
+- `legacy/XPlaneAdaptive.lua` — earlier FlyWithLua prototype, retained for reference.
 
 ## License
 
-The profile files and original shader in this repository are MIT-licensed. MAKO, X-Plane, NVIDIA, and other referenced tools remain under their own licenses and terms.
+The profile files and original shader in this repository are MIT-licensed. MAKO, X-Plane, NVIDIA, and other referenced tools retain their own licenses and terms.
