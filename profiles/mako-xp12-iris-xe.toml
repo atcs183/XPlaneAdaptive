@@ -1,0 +1,34 @@
+# Reference for the MAKO profile editor. Do not replace your whole conf.toml
+# blindly; add these named profiles using MAKO's UI and preserve other games.
+version = 2
+
+[global]
+allow_fp16 = true
+
+[[profile]]
+name = "XP12 Iris Xe — Upscale"
+active_in = ["X-Plane.exe"]
+frame_generation_model = "mako-fg"
+frame_generation_provisioned = false
+frame_generation_enabled = false
+scaling_enabled = true
+scaling_method = "mako"
+scaling_factor = 1.2
+scaling_supersampling = false
+scaling_sharpness = 0.55
+
+[[profile]]
+name = "XP12 Iris Xe — Smooth"
+active_in = ["X-Plane.exe"]
+frame_generation_model = "mako-fg"
+frame_generation_provisioned = true
+frame_generation_enabled = true
+adaptive = false
+multiplier = 2
+flow_scale = 0.6
+mako_fg_mode = "performance"
+scaling_enabled = true
+scaling_method = "mako"
+scaling_factor = 1.2
+scaling_supersampling = false
+scaling_sharpness = 0.55
